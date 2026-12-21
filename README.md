@@ -218,3 +218,10 @@ The project brings these capabilities together in one platform to provide a prac
 ## License
 
 Developed for academic and educational purposes.
+---
+
+## Academic Project Report
+
+The complete academic report of InsightIQ AI is available here:
+
+📄 [Download InsightIQ AI - Academic Report (PDF)](docs/InsightIQ-AI-Report.pdf)
