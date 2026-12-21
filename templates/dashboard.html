@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightIQ AI | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+
+        body {
+            background: #0b1020;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        .main {
+            background: #0b1020;
+            color: #ffffff;
+        }
+
+        .topbar h1 {
+            color: #ffffff;
+        }
+
+        .eyebrow {
+            color: #b5aaff;
+        }
+
+        .status {
+            color: #cbd5e1;
+        }
+
+
+        .welcome {
+            background: #ffffff;
+            color: #20243a;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 38px 42px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+
+            display: grid;
+            grid-template-columns: 1fr auto;
+            grid-template-areas:
+                "eyebrow button"
+                "title button"
+                "description button";
+            align-items: center;
+            column-gap: 35px;
+        }
+
+        .welcome .eyebrow {
+            grid-area: eyebrow;
+            color: #7564ed;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .welcome h2 {
+            grid-area: title;
+            color: #20243a;
+            font-size: clamp(24px, 3vw, 32px);
+            line-height: 1.3;
+            margin: 0 0 12px;
+            font-weight: 750;
+        }
+
+        .welcome h2 span {
+            color: #7564ed;
+        }
+
+        .welcome p {
+            grid-area: description;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: 0;
+        }
+
+        .welcome .quick-link {
+            grid-area: button;
+            justify-self: end;
+            align-self: center;
+            white-space: nowrap;
+            padding: 13px 20px;
+            border-radius: 9px;
+            background: #8b7cff;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .welcome .quick-link:hover {
+            background: #7564ed;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 700px) {
+            .welcome {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "eyebrow"
+                    "title"
+                    "description"
+                    "button";
+                padding: 26px;
+                gap: 12px;
+            }
+
+            .welcome .quick-link {
+                justify-self: start;
+                margin-top: 8px;
+            }
+        }
+
+        .stats-grid,
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin: 20px 0 35px;
+        }
+
+        .stat-card,
+        .tool-card {
+            background: #ffffff;
+            color: #20243a;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-card strong {
+            color: #20243a;
+            font-size: 27px;
+            display: block;
+            margin-top: 12px;
+        }
+
+        .tool-card {
+            text-decoration: none;
+            color: #20243a;
+            transition: .2s;
+            display: block;
+        }
+
+        .tool-card:hover {
+            border-color: #8b7cff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139,124,255,0.12);
+        }
+
+        .tool-icon {
+            font-size: 27px;
+            margin-bottom: 15px;
+        }
+
+        .tool-card h3 {
+            color: #20243a;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .tool-card p {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            color: #ffffff;
+            font-size: 17px;
+            margin: 30px 0 10px;
+        }
+
+        .quick-link {
+            display: inline-block;
+            background: #8b7cff;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background .2s;
+        }
+
+        .quick-link:hover {
+            background: #7564ed;
+        }
+
+        .main > .stat-card {
+            background: #ffffff;
+            color: #20243a;
+        }
+
+        .main table {
+            color: #334155;
+        }
+
+        .main table thead tr {
+            color: #64748b !important;
+        }
+
+        .main table th {
+            color: #5143a8;
+        }
+
+        .main table tbody tr {
+            border-color: #e2e8f0 !important;
+        }
+
+        .main table a {
+            color: #7564ed !important;
+            font-weight: 600;
+        }
+
+        .main > div > p {
+            color: #64748b;
+        }
+
+        footer {
+            color: #94a3b8 !important;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px;
+            }
+
+            .topbar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">InsightIQ <span>AI</span></div>
+
+    <div class="side-label">MAIN MENU</div>
+    <a href="/" class="nav active">⌂ Dashboard</a>
+    <a href="/analyzer" class="nav">▦ Data Analyzer</a>
+    <a href="/research" class="nav">⌕ AI Research</a>
+    <a href="/assistant" class="nav">✦ AI Assistant</a>
+
+    <div class="side-label">INTELLIGENCE TOOLS</div>
+    <a href="/website" class="nav">◎ Website Analyzer</a>
+    <a href="/seo" class="nav">↗ SEO Analyzer</a>
+    <a href="/company" class="nav">▣ Company Research</a>
+    <a href="/comparison" class="nav">⇄ Website Comparison</a>
+    <a href="/competitors" class="nav">◉ Competitor Monitoring</a>
+    <a href="/pdf" class="nav">▤ PDF Intelligence</a>
+
+    <div class="side-label">MANAGEMENT</div>
+    <a href="/reports" class="nav">▧ Reports & Export</a>
+
+    <div class="sidebar-bottom">
+        InsightIQ AI<br>
+        Your Intelligent Data & Research Platform
+    </div>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <div class="eyebrow">WORKSPACE / OVERVIEW</div>
+            <h1>Dashboard</h1>
+            <div class="status"><span></span> Application is running</div>
+        </div>
+
+        <a href="/reports" class="quick-link">View Reports →</a>
+    </div>
+
+    <section class="welcome">
+        <div class="eyebrow">WELCOME TO INSIGHTIQ AI</div>
+        <h2>Your Intelligent <span>Data & Research</span> Platform</h2>
+        <p>
+            Analyze data, explore websites, research companies,
+            monitor competitors and generate intelligent reports.
+        </p>
+        <a href="/analyzer" class="quick-link">Start Analyzing →</a>
+    </section>
+
+    <div class="eyebrow">PLATFORM OVERVIEW</div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <h3>Available Tools</h3>
+            <strong>10</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Platform Status</h3>
+            <strong style="color:#38d99a;">Online</strong>
+        </div>
+
+<div class="stat-card">
+    <h3>Total Reports Generated</h3>
+    <strong>{{ total_reports }}</strong>
+</div>
+        <div class="stat-card">
+            <h3>Export Formats</h3>
+            <strong>3</strong>
+        </div>
+    </section>
+
+    <div class="eyebrow">EXPLORE YOUR WORKSPACE</div>
+    <h2 class="section-title">Intelligence Tools</h2>
+
+    <section class="tools-grid">
+
+        <a href="/analyzer" class="tool-card">
+            <div class="tool-icon">📊</div>
+            <h3>Data Analyzer</h3>
+            <p>Upload CSV and Excel files, analyze datasets and visualize statistics.</p>
+        </a>
+
+        <a href="/pdf" class="tool-card">
+            <div class="tool-icon">📄</div>
+            <h3>PDF Intelligence</h3>
+            <p>Extract and analyze text, pages and information from PDF documents.</p>
+        </a>
+
+        <a href="/website" class="tool-card">
+            <div class="tool-icon">🌐</div>
+            <h3>Website Analyzer</h3>
+            <p>Analyze website content, structure, headings, links and images.</p>
+        </a>
+
+        <a href="/seo" class="tool-card">
+            <div class="tool-icon">🚀</div>
+            <h3>SEO Analyzer</h3>
+            <p>Evaluate SEO performance and discover optimization opportunities.</p>
+        </a>
+
+        <a href="/company" class="tool-card">
+            <div class="tool-icon">🏢</div>
+            <h3>Company Research</h3>
+            <p>Discover company information, contact details and social profiles.</p>
+        </a>
+
+        <a href="/comparison" class="tool-card">
+            <div class="tool-icon">⚖️</div>
+            <h3>Website Comparison</h3>
+            <p>Compare two websites and identify similarities and differences.</p>
+        </a>
+
+        <a href="/competitors" class="tool-card">
+            <div class="tool-icon">🎯</div>
+            <h3>Competitor Monitoring</h3>
+            <p>Track website snapshots and detect changes in competitor content.</p>
+        </a>
+
+        <a href="/research" class="tool-card">
+            <div class="tool-icon">🔍</div>
+            <h3>AI Research</h3>
+            <p>Search online sources and collect useful research information.</p>
+        </a>
+
+        <a href="/assistant" class="tool-card">
+            <div class="tool-icon">🤖</div>
+            <h3>AI Assistant</h3>
+            <p>Interact with the platform assistant and get help with analysis.</p>
+        </a>
+
+        <a href="/reports" class="tool-card">
+            <div class="tool-icon">📑</div>
+            <h3>Reports & Export</h3>
+            <p>Generate, export and manage analysis reports in different formats.</p>
+        </a>
+
+    </section>
+<h2 class="section-title">Recent Reports</h2>
+
+<div class="stat-card" style="overflow-x:auto;">
+
+    {% if reports %}
+
+    <table style="width:100%;border-collapse:collapse;text-align:left;font-size:12px;">
+        <thead>
+            <tr style="color:var(--muted);">
+                <th style="padding:12px;">Report</th>
+                <th style="padding:12px;">Project</th>
+                <th style="padding:12px;">Format</th>
+                <th style="padding:12px;">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for report in reports %}
+            <tr style="border-top:1px solid var(--border);">
+                <td style="padding:12px;">{{ report.title }}</td>
+                <td style="padding:12px;">{{ report.project }}</td>
+                <td style="padding:12px;">{{ report.export_format }}</td>
+                <td style="padding:12px;">
+                    <a href="/reports/download/{{ report.id }}"
+                       style="color:var(--accent);text-decoration:none;">
+                        Download PDF
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+    <p style="color:var(--muted);font-size:12px;">
+        No reports generated yet. Start analyzing and create your first report!
+    </p>
+
+    {% endif %}
+
+</div>
+    <footer style="text-align:center;color:var(--muted);font-size:11px;padding:25px;">
+        © 2026 InsightIQ AI — Your Intelligent Data & Research Platform
+    </footer>
+
+</main>
+
+</body>
+</html>

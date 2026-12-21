@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analyzer | InsightIQ AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+
+        .back {
+            display: inline-block;
+            color: #b5aaff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            transition: color .2s;
+        }
+
+        .back:hover {
+            color: #ffffff;
+        }
+
+        body {
+            background: #0b1020;
+            color: #edf2ff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .main {
+            max-width: 1100px;
+            padding: 25px;
+        }
+
+        .main h1 {
+            color: #edf2ff;
+        }
+
+        .panel {
+            background: #ffffff;
+            color: #20243a;
+            border: 1px solid #e2e6ee;
+            border-radius: 14px;
+            padding: 24px;
+            margin: 22px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .panel h2,
+        .panel h3 {
+            color: #20243a;
+        }
+
+        .upload-box {
+            background: #ffffff;
+            border: 1px dashed #a99cff;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            color: #334155;
+        }
+
+        input[type=file] {
+            display: block;
+            margin: 20px auto;
+            color: #334155;
+            max-width: 100%;
+        }
+
+        select {
+            background: #ffffff !important;
+            color: #20243a !important;
+            border: 1px solid #d7dce5 !important;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+
+        select option {
+            background: #ffffff;
+            color: #20243a;
+        }
+
+        label {
+            color: #20243a !important;
+        }
+
+        input[type=checkbox] {
+            accent-color: #8b7cff;
+        }
+
+        button {
+            background: #8b7cff;
+            color: white;
+            border: 0;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            margin: 5px;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #7463f0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+        }
+
+        .stat {
+            background: #f4f6fb;
+            color: #475569;
+            padding: 18px;
+            border: 1px solid #e2e6ee;
+            border-radius: 10px;
+        }
+
+        .stat strong {
+            display: block;
+            color: #20243a;
+            font-size: 25px;
+            margin-top: 10px;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e6ee;
+            text-align: left;
+        }
+
+        .data-table th {
+            color: #6554c0;
+            background: #f4f6fb;
+        }
+
+        .data-table tr:hover td {
+            background: #f8f7ff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: #ffffff;
+            border-radius: 8px;
+        }
+
+        .table-wrap table {
+            background: #ffffff !important;
+            color: #334155 !important;
+        }
+
+        .table-wrap th,
+        .table-wrap td {
+            color: #334155;
+        }
+
+        .panel div[style*="background:#19243b"] {
+            background: #f4f6fb !important;
+            color: #334155 !important;
+            border: 1px solid #e2e6ee;
+        }
+
+        .error {
+            background: #fee8e8;
+            color: #b42318;
+            padding: 14px;
+            border: 1px solid #f5c2c2;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        a {
+            color: #a99cff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #ffffff;
+        }
+
+        @media (max-width: 600px) {
+            .main {
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            button {
+                width: 100%;
+                margin: 6px 0;
+            }
+
+            .upload-box {
+                padding: 18px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+<main class="main" style="margin:0 auto; max-width:1100px;">
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>Data Analyzer</h1>
+    <p class="muted">Upload a CSV or Excel file and discover insights from your data.</p>
+    <p></p>
+
+    <section class="panel">
+        <h2>Upload your dataset</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="upload-box">
+                <p>Select a CSV or Excel file (.csv, .xlsx, .xls)</p>
+<input type="file" name="file" accept=".csv,.xlsx,.xls" required>
+
+<p class="muted">Choose a data cleaning method (optional)</p>
+
+
+<select name="cleaning_method"
+        style="background:#19243b;color:white;padding:12px;border:1px solid #2a3650;border-radius:8px;width:100%;max-width:350px;margin:10px auto;">
+
+    <option value="none">No Cleaning</option>
+    <option value="smart">Smart Fill (Recommended)</option>
+    <option value="mean">Fill Numeric Values with Mean</option>
+    <option value="median">Fill Numeric Values with Median</option>
+    <option value="mode">Fill Values with Mode</option>
+    <option value="drop_rows">Remove Rows with Missing Values</option>
+
+</select>
+
+<label style="display:block;margin:15px 0;color:white;">
+    <input type="checkbox" name="remove_duplicates" value="yes">
+    Remove Duplicate Rows
+</label>
+<button type="submit">Analyze dataset</button>
+<button type="submit" name="action" value="export_csv">
+    Download Cleaned CSV
+</button>
+
+<button type="submit" name="action" value="export_excel">
+    Download Cleaned Excel
+</button>
+                <p class="muted">Maximum file size: 16 MB</p>
+            </div>
+        </form>
+    </section>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+{% if result.cleaning %}
+<section class="panel">
+    <h2>Data Cleaning Report</h2>
+
+
+<div class="stat">
+    Duplicates Found
+    <strong>{{ result.cleaning.duplicates_before }}</strong>
+</div>
+
+<div class="stat">
+    Duplicates Removed
+    <strong>{{ result.cleaning.duplicates_removed }}</strong>
+</div>
+
+    <div class="stats">
+        <div class="stat">
+            Missing Before
+            <strong>{{ result.cleaning.missing_before }}</strong>
+        </div>
+
+        <div class="stat">
+            Missing After
+            <strong>{{ result.cleaning.missing_after }}</strong>
+        </div>
+
+        <div class="stat">
+            Values Filled
+            <strong>{{ result.cleaning.filled }}</strong>
+        </div>
+
+        <div class="stat">
+            Rows Removed
+            <strong>{{ result.cleaning.rows_removed }}</strong>
+        </div>
+    </div>
+
+    <p class="muted">
+        Cleaning method:
+        <strong>{{ result.cleaning.strategy }}</strong>
+    </p>
+
+    <p class="muted">
+        Rows before: {{ result.cleaning.rows_before }}
+        | Rows after: {{ result.cleaning.rows_after }}
+    </p>
+</section>
+{% endif %}    
+    <section class="panel">
+            <h2>Dataset overview</h2>
+            <div class="stats">
+                <div class="stat">Rows<strong>{{ result.statistics.rows }}</strong></div>
+                <div class="stat">Columns<strong>{{ result.statistics.columns }}</strong></div>
+                <div class="stat">Missing values<strong>{{ result.statistics.missing_total }}</strong></div>
+                <div class="stat">Duplicate rows<strong>{{ result.statistics.duplicates }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Data preview</h2>
+            <div class="table-wrap">{{ result.preview|safe }}</div>
+        </section>
+
+        <section class="panel">
+            <h2>Column information</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <tr><th>Column</th><th>Data type</th><th>Missing values</th></tr>
+                    {% for column in result.statistics.column_names %}
+                    <tr>
+                        <td>{{ column }}</td>
+                        <td>{{ result.statistics.dtypes[column] }}</td>
+                        <td>{{ result.statistics.missing[column] }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </section>
+
+
+
+        <section class="panel">
+            <h2>🧠 Automatic Data Insights</h2>
+
+            {% for insight in result.insights %}
+                <div style="background:#19243b;padding:14px;margin:10px 0;border-radius:8px;">
+                    {{ insight }}
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h2>🚨 Anomaly Detection (IQR)</h2>
+            <p class="muted">
+                Potential outliers detected using the Interquartile Range method.
+            </p>
+
+            {% if result.outliers %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <tr>
+                            <th>Column</th>
+                            <th>Outliers</th>
+                            <th>Lower Bound</th>
+                            <th>Upper Bound</th>
+                        </tr>
+
+                        {% for item in result.outliers %}
+                        <tr>
+                            <td>{{ item.column }}</td>
+                            <td>{{ item.count }}</td>
+                            <td>{{ item.lower_bound }}</td>
+                            <td>{{ item.upper_bound }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">No numeric columns available for outlier detection.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <h2>📈 Correlation Analysis</h2>
+            <p class="muted">
+                Pearson correlation measures the relationship between numeric columns.
+                Values closer to 1 or -1 indicate stronger linear relationships.
+            </p>
+
+            {% if result.correlations %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <tr>
+                            <th>First Column</th>
+                            <th>Second Column</th>
+                            <th>Correlation</th>
+                        </tr>
+
+                        {% for item in result.correlations %}
+                        <tr>
+                            <td>{{ item.column1 }}</td>
+                            <td>{{ item.column2 }}</td>
+                            <td>{{ item.value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">
+                    No correlation results available. At least two numeric columns are required.
+                </p>
+            {% endif %}
+        
+</section>
+
+<!-- DATA QUALITY -->
+<section class="panel">
+    <h2>Data Quality Assessment</h2>
+
+    <div class="stats">
+        <div class="stat">
+            Quality Score
+            <strong>{{ result.statistics.quality_score }}/100</strong>
+        </div>
+
+        <div class="stat">
+            Quality Status
+            <strong>{{ result.statistics.quality_label }}</strong>
+        </div>
+
+        <div class="stat">
+            Numeric Columns
+            <strong>{{ result.statistics.numeric_columns }}</strong>
+        </div>
+    </div>
+</section>
+
+<!-- ANOMALY DETECTION -->
+<section class="panel">
+    <h2>Potential Anomalies (IQR Method)</h2>
+
+    {% if result.statistics.anomalies %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <tr>
+                <th>Column</th>
+                <th>Outliers</th>
+                <th>Percentage</th>
+                <th>Lower Bound</th>
+                <th>Upper Bound</th>
+                <th>Examples</th>
+            </tr>
+
+            {% for item in result.statistics.anomalies %}
+            <tr>
+                <td>{{ item.column }}</td>
+                <td>{{ item.count }}</td>
+                <td>{{ item.percentage }}%</td>
+                <td>{{ item.lower_bound }}</td>
+                <td>{{ item.upper_bound }}</td>
+                <td>{{ item.examples|join(", ") }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No potential anomalies detected.</p>
+    {% endif %}
+
+    <p class="muted">
+        Note: Outliers are statistical indicators, not necessarily data errors.
+        Review them before making decisions.
+    </p>
+</section>
+
+<!-- CORRELATION ANALYSIS -->
+<section class="panel">
+    <h2>Correlation Analysis</h2>
+
+    {% if result.statistics.correlations %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <tr>
+                <th>Variable 1</th>
+                <th>Variable 2</th>
+                <th>Pearson Correlation</th>
+                <th>Relationship</th>
+            </tr>
+
+            {% for item in result.statistics.correlations %}
+            <tr>
+                <td>{{ item.column_a }}</td>
+                <td>{{ item.column_b }}</td>
+                <td>{{ item.value }}</td>
+                <td>
+                    {% if item.value >= 0.7 %}
+                        Strong Positive
+                    {% elif item.value >= 0.3 %}
+                        Moderate Positive
+                    {% elif item.value > 0 %}
+                        Weak Positive
+                    {% elif item.value <= -0.7 %}
+                        Strong Negative
+                    {% elif item.value <= -0.3 %}
+                        Moderate Negative
+                    {% elif item.value < 0 %}
+                        Weak Negative
+                    {% else %}
+                        No Linear Correlation
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">
+        At least two suitable numeric columns are needed for correlation analysis.
+    </p>
+    {% endif %}
+
+    <p class="muted">
+        Scientific note: Correlation does not imply causation.
+    </p>
+</section>
+
+<!-- AUTOMATIC INSIGHTS -->
+<section class="panel">
+    <h2>Automatic Data Insights</h2>
+
+    {% for insight in result.statistics.insights %}
+    <div style="
+        background:#19243b;
+        border:1px solid #2a3650;
+        border-radius:9px;
+        padding:14px;
+        margin:10px 0;
+        font-size:13px;
+        line-height:1.7;
+    ">
+        ✦ {{ insight }}
+    </div>
+    {% endfor %}
+</section>
+        {% if chart_json %}
+        <section class="panel">
+            <h2>Data visualization</h2>
+            <div id="data-chart"></div>
+        </section>
+        <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+        <script>
+            const chart = {{ chart_json|safe }};
+            Plotly.newPlot("data-chart", chart.data, chart.layout, {responsive: true});
+        </script>
+        {% endif %}
+    {% endif %}
+</main>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Assistant | InsightIQ AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+    
+    <style>
+
+        .back {
+            display: inline-block;
+            color: #b5aaff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            transition: color .2s;
+        }
+
+        .back:hover {
+            color: #ffffff;
+        }
+
+        body {
+            background: #0b1020;
+            color: #edf2ff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .assistant-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .assistant-container > p {
+            color: #8996ad;
+            line-height: 1.7;
+        }
+
+        .assistant-card {
+            background: #ffffff;
+            color: #20243a;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .assistant-card h2 {
+            color: #20243a;
+        }
+
+        .assistant-form textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 15px;
+            border: 1px solid #d7dce5;
+            border-radius: 9px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 15px;
+            color: #20243a;
+            background: #ffffff;
+        }
+
+        .assistant-form textarea::placeholder {
+            color: #8993a4;
+        }
+
+        .assistant-form textarea:focus,
+        .file-input:focus {
+            outline: none;
+            border-color: #8b7cff;
+            box-shadow: 0 0 0 3px rgba(139,124,255,0.15);
+        }
+
+        .file-label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #20243a;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px dashed #cbd2df;
+            border-radius: 9px;
+            box-sizing: border-box;
+            background: #ffffff;
+            color: #20243a;
+        }
+
+        .file-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .assistant-form button {
+            margin-top: 14px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #8b7cff;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .assistant-form button:hover {
+            background: #7463f0;
+        }
+
+        .assistant-response {
+            background: #ffffff;
+            color: #20243a;
+            border: 1px solid #e2e6ee;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .assistant-error {
+            background: #fee8e8;
+            color: #b42318;
+            border: 1px solid #f5c2c2;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .assistant-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .example {
+            background: #ffffff;
+            border: 1px solid #e2e6ee;
+            padding: 14px;
+            border-radius: 9px;
+            color: #334155;
+            transition: border-color 0.2s ease;
+        }
+
+        .example:hover {
+            border-color: #8b7cff;
+        }
+
+        .assistant-note {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .assistant-container > a {
+            display: inline-block;
+            margin-top: 5px;
+            color: #a99cff;
+            text-decoration: none;
+        }
+
+        .assistant-container > a:hover {
+            color: #ffffff;
+        }
+
+        @media (max-width: 600px) {
+            .assistant-container {
+                margin: 20px auto;
+                padding: 12px;
+            }
+
+            .assistant-card {
+                padding: 18px;
+            }
+
+            .assistant-form button {
+                width: 100%;
+            }
+        }
+    </style>
+
+
+
+</head>
+
+<body>
+
+<main class="assistant-container">
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>AI Assistant</h1>
+
+    <p>
+        Your intelligent assistant for the InsightIQ AI platform.
+    </p>
+
+    <section class="assistant-card">
+
+        <h2>Ask InsightIQ Assistant</h2>
+
+        <form method="POST"
+              action="{{ url_for('ai_assistant') }}"
+              enctype="multipart/form-data"
+              class="assistant-form">
+
+            <textarea
+                name="message"
+                placeholder="Ask a question or describe what you want to analyze..."
+                maxlength="1500"
+            >{{ user_message }}</textarea>
+
+            <label for="file" class="file-label">
+                Upload a file (optional)
+            </label>
+
+            <input
+                type="file"
+                id="file"
+                name="file"
+                class="file-input"
+                accept=".csv,.xlsx,.xls,.pdf"
+            >
+
+            <p class="file-note">
+                Supported formats: PDF, CSV, XLSX and XLS.
+            </p>
+
+            <button type="submit">
+                Analyze / Send
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="assistant-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if response %}
+
+    <section class="assistant-card">
+
+        <h2>Assistant Response</h2>
+
+        <div class="assistant-response">{{ response }}</div>
+
+    </section>
+
+    {% endif %}
+
+    <section class="assistant-card">
+
+        <h2>Try Asking</h2>
+
+        <div class="assistant-examples">
+
+            <div class="example">
+                What can you do?
+            </div>
+
+            <div class="example">
+                Explain the SEO Analyzer.
+            </div>
+
+            <div class="example">
+                How can I analyze a CSV file?
+            </div>
+
+            <div class="example">
+                What is Competitor Monitoring?
+            </div>
+
+            <div class="example">
+                How does PDF Intelligence work?
+            </div>
+
+            <div class="example">
+                Tell me about AI Research.
+            </div>
+
+        </div>
+
+        <p class="assistant-note">
+            The assistant can answer questions about InsightIQ AI
+            and analyze uploaded PDF, CSV and Excel files.
+        </p>
+
+    </section>
+
+    
+
+</main>
+
+</body>
+</html>

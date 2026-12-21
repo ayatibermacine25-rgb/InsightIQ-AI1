@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Company Research | InsightIQ AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+    <style>
+        body {
+            background: #0b1020;
+            font-family: 'Inter', sans-serif;
+            padding: 30px 20px;
+            color: #edf2ff;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: #ffffff;
+            color: #20243a;
+            padding: 25px;
+            border-radius: 14px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h2,
+        .card h3 {
+            color: #172033;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #d7dce5;
+            border-radius: 8px;
+            margin: 10px 0 18px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #8b7cff;
+            box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.15);
+        }
+
+        button {
+            background: #8b7cff;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: #7463f0;
+        }
+
+        .error {
+            background: #3b1f2b;
+            color: #ffb4b4;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #713344;
+            margin: 20px 0;
+        }
+
+        .back {
+            color: #a99cff;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .back:hover {
+            color: #ffffff;
+        }
+
+        li {
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        a {
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            color: #7b8495;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>🏢 Company Research</h1>
+    <p>Discover company information from its official website.</p>
+
+    <div class="card">
+        <h2>Research a Company</h2>
+
+        <form method="POST">
+
+            <label>Company Name</label>
+            <input
+                type="text"
+                name="company_name"
+                placeholder="Example: Microsoft"
+                value="{{ request.form.get('company_name', '') }}"
+            >
+
+            <label>Official Website</label>
+            <input
+                type="text"
+                name="website"
+                placeholder="https://www.microsoft.com"
+                value="{{ request.form.get('website', '') }}"
+                required
+            >
+
+            <button type="submit">Research Company</button>
+
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+
+    <div class="card">
+        <h2>{{ result.company_name }}</h2>
+
+        <p><strong>Website:</strong>
+            <a href="{{ result.website }}" target="_blank" rel="noopener noreferrer">
+                {{ result.website }}
+            </a>
+        </p>
+
+        <p><strong>Domain:</strong> {{ result.domain }}</p>
+
+        <p><strong>Page Title:</strong> {{ result.title }}</p>
+
+        <h3>Company Description</h3>
+        <p>{{ result.description }}</p>
+    </div>
+
+    <div class="card">
+        <h2>📧 Contact Information</h2>
+
+        <h3>Email Addresses</h3>
+
+        {% if result.emails %}
+            <ul>
+                {% for email in result.emails %}
+                    <li>{{ email }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No public email addresses found.</p>
+        {% endif %}
+
+        <h3>Phone Numbers</h3>
+
+        {% if result.phones %}
+            <ul>
+                {% for phone in result.phones %}
+                    <li>{{ phone }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No public phone numbers found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>🌐 Social Media</h2>
+
+        {% if result.social_links %}
+            <ul>
+                {% for platform, link in result.social_links.items() %}
+                    <li>
+                        {{ platform|capitalize }}:
+                        <a href="{{ link }}" target="_blank" rel="noopener noreferrer">
+                            Visit Profile
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No social media links found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Company Headings</h2>
+
+        {% if result.headings %}
+            <ul>
+                {% for heading in result.headings %}
+                    <li>{{ heading }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No headings found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>About the Company</h2>
+
+        {% if result.about_text %}
+            <p>{{ result.about_text }}</p>
+        {% else %}
+            <p class="empty">No About page was found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Contact Page Information</h2>
+
+        {% if result.contact_text %}
+            <p>{{ result.contact_text }}</p>
+        {% else %}
+            <p class="empty">No Contact page was found.</p>
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

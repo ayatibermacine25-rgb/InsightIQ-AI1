@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research | InsightIQ AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0b1020;
+        color: #f8fafc;
+        font-family: 'Inter', Arial, sans-serif;
+    }
+
+    .research-container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .back {
+        display: inline-block;
+        color: #b5aaff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+        transition: color .2s;
+    }
+
+    .back:hover {
+        color: #ffffff;
+    }
+
+    .research-container > h1 {
+        color: #ffffff;
+    }
+
+    .research-container > p {
+        color: #cbd5e1;
+    }
+
+    .research-card {
+        background: #ffffff;
+        color: #20243a;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.12);
+    }
+
+    .research-card h2 {
+        color: #20243a;
+        margin-top: 0;
+    }
+
+    .research-card p {
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    .research-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .research-form input {
+        flex: 1;
+        min-width: 220px;
+        padding: 14px;
+        border: 1px solid #dbe1eb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #20243a;
+    }
+
+    .research-form input:focus {
+        outline: none;
+        border-color: #8b7cff;
+        box-shadow: 0 0 0 3px rgba(139,124,255,.15);
+    }
+
+    .research-form button {
+        padding: 13px 24px;
+        border: 0;
+        border-radius: 8px;
+        background: #8b7cff;
+        color: #ffffff;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background .2s;
+    }
+
+    .research-form button:hover {
+        background: #7565ed;
+    }
+
+    .research-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .stat {
+        background: #f3f4f8;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .stat strong {
+        display: block;
+        font-size: 24px;
+        color: #7565ed;
+    }
+
+    .stat span {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .result-item {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .result-item h3 {
+        color: #7565ed;
+        margin-top: 0;
+    }
+
+    .result-item p {
+        color: #475569;
+        line-height: 1.7;
+    }
+
+    .result-item a,
+    .finding a {
+        color: #7565ed;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+    }
+
+    .result-item a:hover,
+    .finding a:hover {
+        color: #5b4bc4;
+    }
+
+    .finding {
+        border-left: 3px solid #8b7cff;
+        background: #f3f1ff;
+        padding: 15px;
+        border-radius: 7px;
+        margin: 13px 0;
+        line-height: 1.7;
+        color: #374151;
+        overflow-wrap: anywhere;
+    }
+
+    .finding small {
+        display: block;
+        color: #64748b;
+        margin-top: 8px;
+    }
+
+    .research-meta {
+        color: #64748b !important;
+        font-size: 14px;
+    }
+
+    .error {
+        background: #fff1f2;
+        color: #b42318;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 18px;
+    }
+
+    .notice {
+        background: #f3f1ff;
+        color: #433879;
+        padding: 14px;
+        border-radius: 8px;
+        line-height: 1.6;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 12px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-unread {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .empty {
+        color: #64748b !important;
+        padding: 12px 0;
+    }
+
+    @media(max-width:600px) {
+        .research-container {
+            padding: 12px;
+            margin: 20px auto;
+        }
+
+        .research-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+</head>
+<body>
+<main class="research-container">
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>AI Research</h1>
+    <p>Explore a topic, extract information from web articles, and review source-linked findings.</p>
+
+    <section class="research-card">
+        <h2>Research Topic</h2>
+        <form method="POST" class="research-form">
+            <input type="text" name="query"
+                   placeholder="Enter a research topic..."
+                   maxlength="300" required
+                   value="{{ result.query if result else '' }}">
+            <button type="submit">Start Research</button>
+        </form>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </section>
+
+    {% if result %}
+    <section class="research-card">
+        <h2>Research Overview</h2>
+        <p><strong>Topic:</strong> {{ result.query }}</p>
+        <div class="research-stats">
+            <div class="stat"><strong>{{ result.total_results }}</strong><span>Search results found</span></div>
+            <div class="stat"><strong>{{ result.articles_read }}</strong><span>Articles successfully extracted</span></div>
+            <div class="stat"><strong>{{ result.articles_summarized }}</strong><span>Articles with findings</span></div>
+        </div>
+        <p class="research-meta">Research completed: {{ result.searched_at }}</p>
+    </section>
+
+    <section class="research-card">
+        <h2>Research Findings</h2>
+        <div class="notice">
+            Findings are generated from the article text when extraction succeeds.
+            Review the linked original article before relying on important claims.
+            If local AI summarization is unavailable, the system may show selected
+            sentences directly from the source.
+        </div>
+
+        {% if result.summary %}
+            {% for finding in result.summary %}
+            <div class="finding">
+                {{ finding.text }}
+                <small>
+                    Source: {{ finding.source }} —
+                    <a href="{{ finding.url }}" target="_blank" rel="noopener noreferrer">
+                        Read original article
+                    </a>
+                </small>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty">No article text was available to generate research findings.
+                Open the source links below to review the search results.</p>
+        {% endif %}
+    </section>
+
+    <section class="research-card">
+        <h2>Research Sources</h2>
+        {% for item in result.results %}
+        <article class="result-item">
+            <h3>{{ loop.index }}. {{ item.title }}</h3>
+            <p>{{ item.snippet or "No description available." }}</p>
+            <p><strong>Publisher:</strong> {{ item.source or item.domain or "Unknown" }}</p>
+            {% if item.published %}
+            <p class="research-meta"><strong>Published:</strong> {{ item.published }}</p>
+            {% endif %}
+            {% if item.content_extracted %}
+                <span class="status">Article text extracted</span>
+            {% else %}
+                <span class="status status-unread">Search result only — article text unavailable</span>
+            {% endif %}
+            <p><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+                Visit Original Source →
+            </a></p>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    
+</main>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Competitor Monitoring | InsightIQ AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0b1020;
+        color: #f8fafc;
+        font-family: 'Inter', Arial, sans-serif;
+    }
+
+    .monitor-container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .back {
+        display: inline-block;
+        color: #b5aaff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+        transition: color .2s;
+    }
+
+    .back:hover {
+        color: #ffffff;
+    }
+
+    .monitor-container > h1 {
+        color: #ffffff;
+    }
+
+    .monitor-container > p {
+        color: #cbd5e1;
+    }
+
+    .monitor-card {
+        background: #ffffff;
+        color: #20243a;
+        padding: 25px;
+        border-radius: 14px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.12);
+    }
+
+    .monitor-card h2,
+    .monitor-card h3,
+    .monitor-card h4 {
+        color: #20243a;
+    }
+
+    .monitor-card p {
+        color: #334155;
+    }
+
+    .monitor-form textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 14px;
+        border: 1px solid #dbe1eb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #20243a;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .monitor-form textarea:focus {
+        outline: none;
+        border-color: #8b7cff;
+        box-shadow: 0 0 0 3px rgba(139,124,255,.15);
+    }
+
+    .monitor-form button {
+        margin-top: 15px;
+        padding: 13px 24px;
+        border: none;
+        border-radius: 8px;
+        background: #8b7cff;
+        color: #ffffff;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background .2s;
+    }
+
+    .monitor-form button:hover {
+        background: #7565ed;
+    }
+
+    .result-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        font-weight: bold;
+        padding: 7px 12px;
+        display: inline-block;
+        border-radius: 7px;
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    .success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .failure {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .change-list li {
+        margin-bottom: 10px;
+        color: #b45309;
+    }
+
+    .error {
+        background: #fff1f2;
+        color: #b42318;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .website-info {
+        color: #475569;
+        line-height: 1.8;
+    }
+
+    .website-info p {
+        color: #334155;
+    }
+
+    @media (max-width: 600px) {
+        .monitor-container {
+            padding: 12px;
+        }
+
+        .monitor-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<main class="monitor-container">
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>Competitor Monitoring</h1>
+
+    <p>
+        Monitor competitor websites and discover changes in their content.
+    </p>
+
+    <section class="monitor-card">
+
+        <h2>Monitor Websites</h2>
+
+        <p>
+            Enter up to 5 website URLs.
+            Write each website on a separate line.
+        </p>
+
+        <form method="POST" class="monitor-form">
+
+            <textarea
+                name="websites"
+                placeholder="https://example.com&#10;https://python.org"
+                required
+            ></textarea>
+
+            <button type="submit">
+                Start Monitoring
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+    </section>
+
+
+    {% if results %}
+
+    <section class="monitor-card">
+
+        <h2>Monitoring Results</h2>
+
+        {% for item in results %}
+
+        <div class="result-card">
+
+            <h3>{{ item.url }}</h3>
+
+            {% if item.success %}
+
+                <span class="status
+                    {% if item.changes %}
+                        failure
+                    {% else %}
+                        success
+                    {% endif %}">
+                    {{ item.status }}
+                </span>
+
+                <div class="website-info">
+
+                    <p>
+                        <strong>Title:</strong>
+                        {{ item.title or "Not available" }}
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        {{ item.description or "Not available" }}
+                    </p>
+
+                    <p>
+                        <strong>Last Checked:</strong>
+                        {{ item.checked_at }}
+                    </p>
+
+                    <p>
+                        <strong>Number of Headings:</strong>
+                        {{ item.headings|length }}
+                    </p>
+
+                </div>
+
+                {% if item.changes %}
+
+                    <h4>Detected Changes</h4>
+
+                    <ul class="change-list">
+
+                        {% for change in item.changes %}
+                            <li>{{ change }}</li>
+                        {% endfor %}
+
+                    </ul>
+
+                {% elif item.status == "First monitoring" %}
+
+                    <p>
+                        Initial snapshot saved.
+                        Run monitoring again later to detect changes.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        No changes were detected since the previous check.
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <span class="status failure">
+                    Monitoring Failed
+                </span>
+
+                <p>{{ item.error }}</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+    </main>
+
+</body>
+</html>

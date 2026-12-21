@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Website Comparison | InsightIQ AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b1020;
+            font-family: 'Inter', Arial, sans-serif;
+            padding: 30px;
+            color: #f8fafc;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #ffffff;
+            margin-top: 25px;
+        }
+
+        .container > p {
+            color: #cbd5e1;
+        }
+
+        .card {
+            background: #ffffff;
+            color: #20243a;
+            padding: 24px;
+            border-radius: 14px;
+            margin: 20px 0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .12);
+        }
+
+        .card h2,
+        .card h3 {
+            color: #20243a;
+        }
+
+        .inputs,
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dbe1eb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #20243a;
+            margin: 8px 0 15px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #8b7cff;
+            box-shadow: 0 0 0 3px rgba(139, 124, 255, .15);
+        }
+
+        button {
+            background: #8b7cff;
+            color: #ffffff;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background .2s, transform .2s;
+        }
+
+        button:hover {
+            background: #7565ed;
+            transform: translateY(-1px);
+        }
+
+        .stat {
+            background: #f3f4f8;
+            color: #334155;
+            padding: 16px;
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .stat strong {
+            color: #7565ed;
+            font-size: 22px;
+        }
+
+        .error {
+            background: #fff1f2;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .back {
+            color: #b5aaff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back:hover {
+            color: #ffffff;
+        }
+
+        li {
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+            color: #334155;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+
+            .inputs,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>⚖️ Website Comparison</h1>
+    <p>Compare two websites and discover their differences.</p>
+
+    <div class="card">
+        <h2>Enter Two Websites</h2>
+
+        <form method="POST">
+            <div class="inputs">
+                <div>
+                    <label>First Website</label>
+                    <input
+                        type="text"
+                        name="url1"
+                        placeholder="https://example.com"
+                        value="{{ request.form.get('url1', '') }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Second Website</label>
+                    <input
+                        type="text"
+                        name="url2"
+                        placeholder="https://www.python.org"
+                        value="{{ request.form.get('url2', '') }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <button type="submit">Compare Websites</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+
+    <div class="card">
+        <h2>Comparison Results</h2>
+
+        <div class="comparison-grid">
+
+            <div class="stat">
+                <h3>Website 1</h3>
+                <p>{{ result.site1.title }}</p>
+                <p>{{ result.site1.url }}</p>
+            </div>
+
+            <div class="stat">
+                <h3>Website 2</h3>
+                <p>{{ result.site2.title }}</p>
+                <p>{{ result.site2.url }}</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Statistics Comparison</h2>
+
+        <div class="comparison-grid">
+
+            <div>
+                <h3>Website 1</h3>
+
+                <div class="stat">
+                    <strong>{{ result.site1.words_count }}</strong>
+                    <p>Words</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site1.links_count }}</strong>
+                    <p>Links</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site1.images_count }}</strong>
+                    <p>Images</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site1.h1|length }}</strong>
+                    <p>H1 Headings</p>
+                </div>
+            </div>
+
+            <div>
+                <h3>Website 2</h3>
+
+                <div class="stat">
+                    <strong>{{ result.site2.words_count }}</strong>
+                    <p>Words</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site2.links_count }}</strong>
+                    <p>Links</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site2.images_count }}</strong>
+                    <p>Images</p>
+                </div>
+
+                <div class="stat">
+                    <strong>{{ result.site2.h1|length }}</strong>
+                    <p>H1 Headings</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Content Comparison</h2>
+
+        <p>
+            <strong>More words:</strong>
+            {{ result.winner }}
+        </p>
+
+        <p>
+            <strong>Common keywords:</strong>
+            {{ result.common_words|join(", ") if result.common_words else "None found" }}
+        </p>
+    </div>
+
+    <div class="comparison-grid">
+
+        <div class="card">
+            <h3>Words unique to Website 1</h3>
+
+            {% if result.unique_site1 %}
+                <ul>
+                    {% for word in result.unique_site1 %}
+                        <li>{{ word }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No unique words found.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Words unique to Website 2</h3>
+
+            {% if result.unique_site2 %}
+                <ul>
+                    {% for word in result.unique_site2 %}
+                        <li>{{ word }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No unique words found.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

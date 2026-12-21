@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Analyzer | InsightIQ AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0b1020;
+        color: #f8fafc;
+        font-family: 'Inter', Arial, sans-serif;
+    }
+
+    .seo-container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .back {
+        display: inline-block;
+        color: #b5aaff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+        transition: color .2s;
+    }
+
+    .back:hover {
+        color: #ffffff;
+    }
+
+    .seo-container > h1 {
+        color: #ffffff;
+    }
+
+    .seo-container > p {
+        color: #cbd5e1;
+    }
+
+    .seo-card {
+        background: #ffffff;
+        color: #20243a;
+        padding: 24px;
+        margin: 20px 0;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,.12);
+    }
+
+    .seo-card h2 {
+        color: #20243a;
+    }
+
+    .seo-card p {
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    .seo-form {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .seo-form input {
+        flex: 1;
+        min-width: 220px;
+        padding: 13px;
+        border: 1px solid #dbe1eb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #20243a;
+    }
+
+    .seo-form input:focus {
+        outline: none;
+        border-color: #8b7cff;
+        box-shadow: 0 0 0 3px rgba(139,124,255,.15);
+    }
+
+    .seo-form button {
+        padding: 13px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #8b7cff;
+        color: white;
+        font-weight: 600;
+        transition: background .2s;
+    }
+
+    .seo-form button:hover {
+        background: #7565ed;
+    }
+
+    .score {
+        font-size: 48px;
+        font-weight: bold;
+        color: #7565ed;
+    }
+
+    .seo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 15px;
+    }
+
+    .seo-stat {
+        background: #f3f4f8;
+        color: #20243a;
+        padding: 18px;
+        border-radius: 10px;
+    }
+
+    .seo-stat h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .seo-stat p {
+        font-size: 21px;
+        font-weight: bold;
+        margin: 0;
+        color: #20243a;
+        overflow-wrap: anywhere;
+    }
+
+    .seo-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #334155;
+    }
+
+    .seo-table th,
+    .seo-table td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+    }
+
+    .seo-table th {
+        background: #f3f4f8;
+        color: #20243a;
+    }
+
+    .seo-table td {
+        color: #334155;
+    }
+
+    .good {
+        color: #15803d;
+        font-weight: bold;
+    }
+
+    .bad {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    .error {
+        background: #fff1f2;
+        color: #b42318;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .recommendations li {
+        margin-bottom: 12px;
+        color: #334155;
+    }
+
+    @media (max-width: 600px) {
+        .seo-container {
+            padding: 12px;
+        }
+
+        .seo-card {
+            padding: 18px;
+        }
+
+        .seo-table {
+            font-size: 13px;
+        }
+
+        .seo-table th,
+        .seo-table td {
+            padding: 8px 5px;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+
+<main class="seo-container">
+
+    
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>SEO Analyzer</h1>
+    <p>Analyze your website's on-page SEO performance.</p>
+
+    <section class="seo-card">
+        <h2>Website Analysis</h2>
+
+        <form method="POST" class="seo-form">
+            <input
+                type="text"
+                name="website"
+                placeholder="https://example.com"
+                required
+            >
+            <button type="submit">Analyze Website</button>
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+    </section>
+
+    {% if result %}
+
+    <section class="seo-card">
+        <h2>SEO Score</h2>
+        <div class="score">{{ result.score }}/100</div>
+        <p>Website: {{ result.domain }}</p>
+        <p>Score based on the checks displayed below.</p>
+    </section>
+
+    <section class="seo-card">
+        <h2>SEO Overview</h2>
+
+        <div class="seo-grid">
+
+            <div class="seo-stat">
+                <h3>Title Length</h3>
+                <p>{{ result.title_length }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>Description Length</h3>
+                <p>{{ result.description_length }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>H1 Headings</h3>
+                <p>{{ result.h1_count }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>H2 Headings</h3>
+                <p>{{ result.h2_count }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>Images</h3>
+                <p>{{ result.images_count }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>Images with Alt</h3>
+                <p>{{ result.images_with_alt }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>Word Count</h3>
+                <p>{{ result.word_count }}</p>
+            </div>
+
+            <div class="seo-stat">
+                <h3>Links</h3>
+                <p>{{ result.links_count }}</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="seo-card">
+        <h2>SEO Details</h2>
+
+        <p><strong>Page Title:</strong> {{ result.title }}</p>
+        <p><strong>Meta Description:</strong> {{ result.description }}</p>
+        <p><strong>Canonical URL:</strong> {{ result.canonical }}</p>
+        <p><strong>Mobile Viewport:</strong>
+            {{ "Present" if result.viewport else "Missing" }}
+        </p>
+        <p><strong>Robots Meta:</strong> {{ result.robots }}</p>
+    </section>
+
+    <section class="seo-card">
+        <h2>SEO Checks</h2>
+
+        <div style="overflow-x:auto;">
+            <table class="seo-table">
+                <thead>
+                    <tr>
+                        <th>Check</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for check in result.checks %}
+                    <tr>
+                        <td>{{ check.name }}</td>
+
+                        <td class="{{ 'good' if check.passed else 'bad' }}">
+                            {{ check.status }}
+                        </td>
+
+                        <td>
+                            {{ check.points }}/{{ check.max_points }}
+                        </td>
+
+                        <td>{{ check.details }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="seo-card">
+        <h2>Recommendations</h2>
+
+        {% if result.recommendations %}
+            <ul class="recommendations">
+                {% for recommendation in result.recommendations %}
+                    <li>{{ recommendation }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="good">
+                No issues were detected by these basic checks.
+            </p>
+        {% endif %}
+    </section>
+
+    {% endif %}
+
+    
+</main>
+
+</body>
+</html>

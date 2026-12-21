@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Website Analyzer | InsightIQ AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    
+    <style>
+        body {
+            background: #0b1020;
+            color: #edf2ff;
+            font-family: 'Inter', sans-serif;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #edf2ff;
+        }
+
+        .container > p {
+            color: #8996ad;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: #ffffff;
+            color: #20243a;
+            padding: 25px;
+            border-radius: 14px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,.08);
+        }
+
+        .card h2 {
+            color: #20243a;
+        }
+
+        .card p {
+            color: #334155;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        input {
+            width: 75%;
+            padding: 13px;
+            border: 1px solid #d7dce5;
+            border-radius: 8px;
+            box-sizing: border-box;
+            color: #20243a;
+            background: #ffffff;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #8b7cff;
+            box-shadow: 0 0 0 3px rgba(139,124,255,.15);
+        }
+
+        button {
+            background: #8b7cff;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: background .2s ease;
+        }
+
+        button:hover {
+            background: #7463f0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat {
+            background: #f4f6fb;
+            border: 1px solid #e2e6ee;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .stat h2 {
+            color: #8b7cff;
+        }
+
+        .stat p {
+            color: #64748b;
+            margin-bottom: 0;
+        }
+
+        .error {
+            background: #fee8e8;
+            color: #b42318;
+            border: 1px solid #f5c2c2;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        li {
+            margin: 9px 0;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .back {
+            color: #a99cff;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .back:hover {
+            color: #ffffff;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            button {
+                width: 100%;
+                margin-top: 5px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back" href="/">← Back to Dashboard</a>
+
+    <h1>🌐 Website Analyzer</h1>
+    <p>Analyze website structure and discover useful insights.</p>
+
+    <div class="card">
+        <h2>Enter Website URL</h2>
+
+        <form method="POST">
+            <input
+                type="text"
+                name="url"
+                placeholder="https://example.com"
+                value="{{ request.form.get('url', '') }}"
+                required
+            >
+
+            <button type="submit">Analyze Website</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+
+    <div class="card">
+        <h2>Website Overview</h2>
+
+        <p><strong>URL:</strong> {{ result.url }}</p>
+        <p><strong>Title:</strong> {{ result.title }}</p>
+        <p><strong>Description:</strong> {{ result.description }}</p>
+        <p><strong>HTTP Status:</strong> {{ result.status_code }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Website Statistics</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <h2>{{ result.words_count }}</h2>
+                <p>Words</p>
+            </div>
+
+            <div class="stat">
+                <h2>{{ result.links_count }}</h2>
+                <p>Links</p>
+            </div>
+
+            <div class="stat">
+                <h2>{{ result.images_count }}</h2>
+                <p>Images</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>H1 Headings</h2>
+
+        {% if result.h1 %}
+            <ul>
+                {% for heading in result.h1 %}
+                    <li>{{ heading }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No H1 headings found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>H2 Headings</h2>
+
+        {% if result.h2 %}
+            <ul>
+                {% for heading in result.h2 %}
+                    <li>{{ heading }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No H2 headings found.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Most Common Words</h2>
+
+        {% if result.common_words %}
+            <ul>
+                {% for word, count in result.common_words %}
+                    <li>{{ word }} — {{ count }} times</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No common words found.</p>
+        {% endif %}
+    </div>
+
+
+<div class="card" style="text-align:center;">
+
+    <h2>📄 Export Analysis Report</h2>
+
+    <p>
+        Generate a professional PDF report containing
+        the website analysis results and recommendations.
+    </p>
+
+    <form method="POST" action="/website/report">
+
+        <input
+            type="hidden"
+            name="url"
+            value="{{ result.url }}"
+        >
+
+        <button type="submit">
+            Generate Website Report
+        </button>
+
+    </form>
+
+</div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
